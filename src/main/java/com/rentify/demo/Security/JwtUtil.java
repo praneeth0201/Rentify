@@ -19,7 +19,7 @@ import java.util.List;
 public class JwtUtil {
     private final Key key= Keys.secretKeyFor(SignatureAlgorithm.HS256);
 
-    private final long jwtExpirationMs= 1000 * 60 *1;
+    private final long jwtExpirationMs= 1000*60*5;
 
     public String generateToken(String userName, List<String> roles){
         return Jwts.builder()

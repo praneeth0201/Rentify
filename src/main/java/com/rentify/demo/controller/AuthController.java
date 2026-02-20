@@ -14,6 +14,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestController
@@ -29,7 +30,7 @@ public class AuthController {
     }
 
     @PostMapping("/auth/login")
-    public ResponseEntity<String> authorize(@RequestBody LoginRequest request){
+    public ResponseEntity<?> authorize(@RequestBody LoginRequest request){
 //        Boolean success=userService.authUser(request.getUserName(),request.getPassword());
 
 
@@ -44,7 +45,7 @@ public class AuthController {
 
         String token=jwtUtil.generateToken(userName,roles);
 
-        return ResponseEntity.ok(token);
+        return ResponseEntity.ok(new LoginResponse("Login Successfull",userName,token));
     }
 
 }
