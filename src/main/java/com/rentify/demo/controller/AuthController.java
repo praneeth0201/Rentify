@@ -6,6 +6,7 @@ import com.rentify.demo.Security.JwtUtil;
 import com.rentify.demo.service.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -27,14 +28,16 @@ public class AuthController {
     public AuthController(AuthenticationManager authenticationManager,JwtUtil jwtUtil){
         this.authenticationManager=authenticationManager;
         this.jwtUtil=jwtUtil;
+
     }
+
 
     @PostMapping("/auth/login")
     public ResponseEntity<?> authorize(@RequestBody LoginRequest request){
 //        Boolean success=userService.authUser(request.getUserName(),request.getPassword());
 
 
-       Authentication status=authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(request.getUserName(),request.getPassword()));
+        Authentication status=authenticationManager.authenticate(new UsernamePasswordAuthenticationToken(request.getUserName(),request.getPassword()));
 
        String userName=status.getName();
 
@@ -43,9 +46,19 @@ public class AuthController {
                 .map(GrantedAuthority::getAuthority)
                 .toList();
 
+
         String token=jwtUtil.generateToken(userName,roles);
 
-        return ResponseEntity.ok(new LoginResponse("Login Successfull",userName,token));
+
+        return ResponseEntity.ok(new LoginResponse("Login Successfull",userName,token,roles,roles.getFirst()));
+    }
+
+
+    @PreAuthorize("hasRole('TENET')")
+    @GetMapping("/hello")
+    public String hello(){
+        System.out.println("hello");
+        return "hello";
     }
 
 }

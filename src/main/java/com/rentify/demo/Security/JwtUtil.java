@@ -17,9 +17,15 @@ import java.util.List;
 
 @Component
 public class JwtUtil {
-    private final Key key= Keys.secretKeyFor(SignatureAlgorithm.HS256);
 
-    private final long jwtExpirationMs= 1000*60*5;
+
+    private final String SECRET= "MY-SUPER-SECRET-KEY-MY-SUPER-SECRET-KEY";
+
+    private Key getKey(){
+        return Keys.hmacShaKeyFor(SECRET.getBytes());
+    }
+
+    private final long jwtExpirationMs= 1000*60*60*6;
 
     public String generateToken(String userName, List<String> roles){
         return Jwts.builder()
@@ -27,7 +33,7 @@ public class JwtUtil {
                 .claim("roles",roles)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis()+jwtExpirationMs))
-                .signWith(key)
+                .signWith(getKey())
                 .compact();
     }
 
@@ -51,7 +57,7 @@ public class JwtUtil {
 
     private Claims getClaims(String token) {
         return Jwts.parserBuilder()
-                .setSigningKey(key)
+                .setSigningKey(getKey())
                 .build()
                 .parseClaimsJws(token)
                 .getBody();
